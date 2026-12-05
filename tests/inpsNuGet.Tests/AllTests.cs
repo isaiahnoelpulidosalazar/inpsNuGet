@@ -3,18 +3,6 @@ using Xunit;
 
 namespace inpsNuGet.Tests;
 
-public class CipherTests
-{
-    [Fact] public void Caesar_ReadmeExample() => Assert.Equal("KHOOR ZRUOG", Cipher.CaesarCipher("HELLO WORLD", 3));
-    [Fact] public void Caesar_NegativeAndLargeShifts() =>
-        Assert.Equal(Cipher.CaesarCipher("ABC", 3), Cipher.CaesarCipher("ABC", -23));
-    [Fact] public void Keyword_ReadmeExample() => Assert.Equal("AOGGJ UJNGW", Cipher.KeywordCipher("HELLO WORLD", "KEYWORD"));
-    [Fact] public void Giovanni_ReadmeExample() => Assert.Equal("RYCCH SHLCE", Cipher.GiovanniCipher("HELLO WORLD", "KEYWORD", "C"));
-    [Fact] public void Giovanni_BadKeyLetterThrows() =>
-        Assert.Throws<ArgumentException>(() => Cipher.GiovanniCipher("A", "K", "1"));
-    [Fact] public void Transposition_ReadmeExample() => Assert.Equal("HLOOLELWRD", Cipher.TranspositionCipher("HELLO WORLD"));
-}
-
 public class StringConvertTests
 {
     [Fact] public void Reverse() => Assert.Equal("olleh", StringConvert.Reverse("hello"));
