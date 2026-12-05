@@ -19,6 +19,17 @@ public class VerticalList : FlowLayoutPanel
         DoubleBuffered = true;
     }
 
+    /// <summary>
+    /// When true (the default) the list scrolls to the newest item when it is created and when items are added.
+    /// Set it to false for lists that should stay at the top.
+    /// </summary>
+    [DefaultValue(true)]
+    public bool ScrollToNewItems { get; set; } = true;
+
+    /// <summary>The elements currently in the list.</summary>
+    [Browsable(false)]
+    public IEnumerable<ClickableElement> Items => Controls.OfType<ClickableElement>();
+
     protected override CreateParams CreateParams
     {
         get
@@ -44,8 +55,20 @@ public class VerticalList : FlowLayoutPanel
         if (IsHandleCreated && Visible)
         {
             PerformLayout();
-            ScrollToBottom();
+            if (ScrollToNewItems) ScrollToBottom();
         }
+    }
+
+    /// <summary>Removes and disposes every item.</summary>
+    public void Clear()
+    {
+        SuspendLayout();
+        try
+        {
+            foreach (Control c in Controls.Cast<Control>().ToList())
+                c.Dispose();
+        }
+        finally { ResumeLayout(true); }
     }
 
     public void ScrollToBottom() => AutoScrollPosition = new Point(0, DisplayRectangle.Height);
@@ -69,6 +92,6 @@ public class VerticalList : FlowLayoutPanel
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        BeginInvoke((MethodInvoker)ScrollToBottom);
+        if (ScrollToNewItems) BeginInvoke((MethodInvoker)ScrollToBottom);
     }
 }

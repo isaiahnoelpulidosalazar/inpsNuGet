@@ -6,15 +6,20 @@ namespace inpsNuGet;
 [ToolboxItem(true)]
 public class ClickableElement : Panel
 {
-    static readonly Color ToggledColor = Color.FromArgb(58, 204, 0);
-    static readonly Color ToggledHoverColor = Color.FromArgb(53, 189, 0);
-    static readonly Color ToggledPressedColor = Color.FromArgb(48, 168, 0);
-    static readonly Color PressedColor = Color.FromArgb(175, 175, 175);
+    static ClickableElementColors s_defaultColors = ClickableElementColors.Classic;
 
     readonly string _title;
     readonly Label _label;
+    ClickableElementColors _colors = s_defaultColors;
     Action? _onClick;
     bool _hovered, _pressed, _toggled;
+
+    /// <summary>The colours new elements start with. Apps can set this once (for example to match a theme).</summary>
+    public static ClickableElementColors DefaultColors
+    {
+        get => s_defaultColors;
+        set => s_defaultColors = value ?? ClickableElementColors.Classic;
+    }
 
     public ClickableElement() : this("Title") { }
 
@@ -36,41 +41,34 @@ public class ClickableElement : Panel
             AutoEllipsis = true,
             Cursor = Cursors.Hand
         };
-
-        _label.MouseEnter += (_, _) => { _hovered = true; UpdateVisualState(); };
-        _label.MouseLeave += (_, _) => { _hovered = _pressed = false; UpdateVisualState(); };
-        _label.MouseDown += (_, e) =>
-        {
-            if (e.Button != MouseButtons.Left) return;
-            _pressed = true;
-            UpdateVisualState();
-        };
-        _label.MouseUp += (_, e) =>
-        {
-            bool wasPressed = _pressed;
-            _pressed = false;
-            UpdateVisualState();
-            if (wasPressed && _label.ClientRectangle.Contains(e.Location)) _onClick?.Invoke();
-        };
-
         Controls.Add(_label);
+
+        // The row and its label both report the mouse, so hovering the border or the text behaves the same.
+        foreach (Control c in new Control[] { this, _label })
+        {
+            c.MouseEnter += (_, _) => UpdateHover();
+            c.MouseLeave += (_, _) => UpdateHover();
+            c.MouseDown += OnItemMouseDown;
+            c.MouseUp += OnItemMouseUp;
+        }
+
         UpdateVisualState();
     }
 
-    void UpdateVisualState()
+    /// <summary>The colours of this element. Changing it repaints the element immediately.</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ClickableElementColors Colors
     {
-        Color c = (_toggled, _pressed, _hovered) switch
+        get => _colors;
+        set
         {
-            (true, true, _) => ToggledPressedColor,
-            (true, _, true) => ToggledHoverColor,
-            (true, _, _) => ToggledColor,
-            (false, true, _) => PressedColor,
-            (false, _, true) => Color.LightGray,
-            _ => SystemColors.Control
-        };
-        BackColor = c;
-        _label.BackColor = c;
+            _colors = value ?? ClickableElementColors.Classic;
+            UpdateVisualState();
+        }
     }
+
+    public string Title => _title;
 
     public ClickableElement SetEvent(Action onClick) { _onClick = onClick; return this; }
 
@@ -81,6 +79,59 @@ public class ClickableElement : Panel
         return this;
     }
 
+    public ClickableElement SetToggled(bool toggled)
+    {
+        if (_toggled != toggled)
+        {
+            Toggle();
+        }
+        return this;
+    }
+
     public string GetTitle() => _title;
     public bool IsToggled() => _toggled;
+
+    bool CursorInside() => IsHandleCreated && ClientRectangle.Contains(PointToClient(Cursor.Position));
+
+    void UpdateHover()
+    {
+        _hovered = CursorInside();
+        if (!_hovered)
+        {
+            _pressed = false;
+        }
+        UpdateVisualState();
+    }
+
+    void OnItemMouseDown(object? sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        _pressed = true;
+        UpdateVisualState();
+    }
+
+    void OnItemMouseUp(object? sender, MouseEventArgs e)
+    {
+        bool wasPressed = _pressed;
+        _pressed = false;
+        UpdateVisualState();
+        if (wasPressed && e.Button == MouseButtons.Left && CursorInside()) _onClick?.Invoke();
+    }
+
+    void UpdateVisualState()
+    {
+        ClickableElementColors c = _colors;
+        Color back = (_toggled, _pressed, _hovered) switch
+        {
+            (true, true, _) => c.ToggledPressed,
+            (true, _, true) => c.ToggledHover,
+            (true, _, _) => c.Toggled,
+            (false, true, _) => c.Pressed,
+            (false, _, true) => c.Hover,
+            _ => c.Normal
+        };
+        BackColor = back;
+        _label.BackColor = back;
+        _label.ForeColor = _toggled ? c.ToggledText : c.Text;
+    }
 }
