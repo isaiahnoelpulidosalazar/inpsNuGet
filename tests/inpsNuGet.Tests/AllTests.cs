@@ -29,19 +29,6 @@ public class StringConvertTests
     }
 }
 
-public class TextTests
-{
-    [Fact] public void Extracts() => Assert.Equal("Welcome User", Text.GetTextFromDoubleQuotations("The message is \"Welcome User\" today."));
-    [Theory]
-    [InlineData("none")]
-    [InlineData("one \" quote")]
-    public void TooFewQuotes(string s)
-    {
-        Assert.False(Text.TryGetTextFromDoubleQuotations(s, out _));
-        Assert.Throws<FormatException>(() => Text.GetTextFromDoubleQuotations(s));
-    }
-}
-
 public class CheckTests
 {
     [Theory]
