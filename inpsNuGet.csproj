@@ -40,7 +40,7 @@
 
   <!-- WinForms controls only exist in the -windows target (no more empty stub classes). -->
   <ItemGroup Condition="!$(TargetFramework.EndsWith('-windows'))">
-    <Compile Remove="ClickableElement.cs;VerticalList.cs" />
+    <Compile Remove="ClickableElement.cs;ClickableElementColors.cs;VerticalList.cs" />
   </ItemGroup>
 
   <ItemGroup>
