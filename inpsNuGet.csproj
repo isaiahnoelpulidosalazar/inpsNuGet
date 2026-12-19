@@ -11,7 +11,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
     <PackageId>inpsNuGet</PackageId>
-    <Version>2.0.3</Version>
+    <Version>3.0.0</Version>
     <Authors>Isaiah Noel Pulido Salazar</Authors>
     <Description>Multipurpose .NET utilities: embedded Python runtime, process/thread helpers, ciphers, sorting algorithms, validation, conversions, geometry and Windows Forms controls.</Description>
     <PackageTags>utilities;python;cipher;sort;validation;winforms</PackageTags>
@@ -31,25 +31,7 @@
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
   </ItemGroup>
 
-  <!-- Keep the test project and build output out of the library. -->
-  <ItemGroup>
-    <Compile Remove="tests/**" />
-    <EmbeddedResource Remove="tests/**" />
-    <None Remove="tests/**" />
-  </ItemGroup>
-
-  <!-- WinForms controls only exist in the -windows target (no more empty stub classes). -->
-  <ItemGroup Condition="!$(TargetFramework.EndsWith('-windows'))">
-    <Compile Remove="ClickableElement.cs;ClickableElementColors.cs;VerticalList.cs" />
-  </ItemGroup>
-
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
-
-  <!-- Copy Python.zip and PythonFiles.zip from your v1 repo next to this file. -->
-  <ItemGroup>
-    <EmbeddedResource Include="PythonFiles.zip" Condition="Exists('PythonFiles.zip')" />
-    <EmbeddedResource Include="Python.zip" Condition="Exists('Python.zip')" />
   </ItemGroup>
 </Project>

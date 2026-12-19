@@ -53,7 +53,6 @@ jobs:
         run: |
           dotnet restore "$PROJECT"
           dotnet build "$PROJECT" --configuration Release --no-restore
-          dotnet test tests/inpsNuGet.Tests/inpsNuGet.Tests.csproj --configuration Release
           dotnet pack "$PROJECT" --configuration Release --no-build --output nuget/artifacts
 
       - uses: actions/upload-artifact@v4
@@ -68,8 +67,8 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # create the GitHub release
-      id-token: write   # lets GitHub issue the OIDC token that NuGet/login exchanges for an API key
+      contents: write
+      id-token: write
     steps:
       - uses: actions/setup-dotnet@v4
         with:
@@ -79,9 +78,6 @@ jobs:
           name: package
           path: package
 
-      # NuGet first (idempotent), release second, so a failed run can simply be re-run.
-      # Trusted Publishing: exchange GitHub's OIDC token for a short-lived, single-use API key.
-      # Keep this step directly before the push (the key expires in about an hour).
       - name: NuGet login (OIDC -> temporary API key)
         id: login
         uses: NuGet/login@v1

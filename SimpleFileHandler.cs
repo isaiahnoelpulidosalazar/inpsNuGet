@@ -3,6 +3,15 @@ using System.Reflection;
 
 namespace inpsNuGet;
 
+/*
+ * note to developer:
+ * this is ai-generated code. it was tested and it ran perfectly.
+ * i would not suggest using this in production without refactor.
+ * currently, inpsIDE is the only app that depends on this class.
+ *
+ * note to maintainer:
+ * please refactor.
+ */
 public static class SimpleFileHandler
 {
     public static void Write(string filePath, string content) => File.WriteAllText(filePath, content);
